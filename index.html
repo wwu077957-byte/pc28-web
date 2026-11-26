@@ -897,10 +897,20 @@
             document.getElementById(\'statusBadge\').style.color = \'#f6d365\';
 
             try {
-                const resp = await fetch(\'https://pc28.help/api/kj.json?nbr=50\');
-                const json = await resp.json();
+                let json = null;
+                try {
+                    const r1 = await fetch(\'https://jnd28.pw/api/kj?limit=50\');
+                    const j1 = await r1.json();
+                    if (j1 && j1.data && j1.data.length > 0) {
+                        json = { data: j1.data.map(function (item) { return { nbr: String(item.qh), num: item.he }; }) };
+                    }
+                } catch (e1) { console.warn(\'主源 jnd28 拉取失败，切换备用源\', e1); }
+                if (!json) {
+                    const resp = await fetch(\'https://pc28.help/api/kj.json?nbr=50\');
+                    json = await resp.json();
+                }
                 if (json && json.data && json.data.length > 0) {
-                    pc28Records = json.data.map(item => ({ expect: item.expect, num: parseInt(item.num) }));
+                    pc28Records = json.data.map(item => ({ expect: item.nbr, num: parseInt(item.num) }));
                     pc28Records.sort((a, b) => parseInt(b.expect) - parseInt(a.expect));
                     // 对所有记录进行分类，添加 size, parity, form, digits
                     pc28Records = pc28Records.map(r => classifyRecord(r));
